@@ -37,6 +37,12 @@ Hermes plays fairly, through the same orders you'd give with your fingers:
 
 The app refuses everything else, even if Hermes asks for it: spawning items, editing pawns, dev mode, triggering events, drop pods, changing weather or goodwill, instant building, loading or quitting games. At most 8 moves a turn, and areas are at most 40 by 40 cells.
 
+## The RimWorld guide
+
+Hermes has a playbook on how to play RimWorld, in `app/src/main/assets/rimworld_guide.md`. It covers the first day, each stage of a colony, food and farming, building, power, work priorities, schedules, research order, raids and defence, other events, mood, health, temperature, storage, crafting, animals and emergencies, plus what Hermes can't do so it tells you instead.
+
+Hermes only reads it when it needs to. Each turn it sees a one-line index of the sections. When it's unsure or meets something new, it asks for up to 3 sections by name, the app sends just those, and Hermes then makes its moves in the same turn. The log and the panel show "Read the guide: …" whenever it looks something up. To change the advice, edit that file; the next release ships it.
+
 ## Updates
 
 The app updates itself. Each change merged to `main` is built by GitHub Actions and published as a release. The app checks for a new release when you open it and shows an **Update** banner. Settings also has **Check for updates**.
@@ -45,9 +51,9 @@ The app updates itself. Each change merged to `main` is built by GitHub Actions 
 
 - `game/RimApi.kt` talks to the RIMAPI mod at `http://127.0.0.1:8765`.
 - `game/Moves.kt` is the list of allowed moves and the checks on each.
-- `brain/` sends the colony to Hermes's OpenAI-style `/chat/completions` endpoint and reads back a JSON plan.
+- `brain/` sends the colony to Hermes's OpenAI-style `/chat/completions` endpoint and reads back a JSON plan. `brain/Guide.kt` serves the playbook sections Hermes asks for.
 - `pilot/` runs the turns in a foreground service and keeps the log.
 - `overlay/Panel.kt` is the floating panel over the game.
 - `update/Updater.kt` is the self-updater.
 
-The tests in `app/src/test` cover the move checks, the replies from Hermes, the requests sent to the game and a whole turn.
+The tests in `app/src/test` cover the move checks, the replies from Hermes, the requests sent to the game, the guide lookups and a whole turn.

@@ -9,7 +9,7 @@ import java.io.IOException
 fun interface Brain {
     /** Returns Hermes's raw reply. Throws IOException when it can't be reached or answers badly. */
     @Throws(IOException::class)
-    fun decide(snapshot: String, recent: List<String>, goals: String): String
+    fun decide(snapshot: String, recent: List<String>, goals: String, guideText: String?): String
 }
 
 data class HermesConfig(val url: String, val key: String, val model: String)
@@ -18,13 +18,17 @@ data class HermesConfig(val url: String, val key: String, val model: String)
  * Hermes on Athena, through its OpenAI-style chat endpoint (the same one ATLAS uses).
  * Each turn is one request: the colony as it stands, the last few results, Jon's goals.
  */
-class HermesBrain(private val http: Http, private val config: () -> HermesConfig) : Brain {
+class HermesBrain(
+    private val http: Http,
+    private val guide: Guide? = null,
+    private val config: () -> HermesConfig,
+) : Brain {
 
-    override fun decide(snapshot: String, recent: List<String>, goals: String): String {
+    override fun decide(snapshot: String, recent: List<String>, goals: String, guideText: String?): String {
         val c = config()
         if (c.url.isBlank()) throw IOException("Hermes's address is empty (Settings)")
         val headers = if (c.key.isBlank()) emptyMap() else mapOf("Authorization" to "Bearer ${c.key.trim()}")
-        val body = requestBody(c.model, Prompt.system, Prompt.turn(snapshot, recent, goals))
+        val body = requestBody(c.model, Prompt.system(guide?.index()), Prompt.turn(snapshot, recent, goals, guideText))
         val r = http.post(c.url.trim().trimEnd('/') + "/chat/completions", body, headers, timeoutMs = 150_000)
         when {
             r.code == 401 || r.code == 403 -> throw IOException("Hermes turned the key down (HTTP ${r.code}). Check the key in Settings")
@@ -75,7 +79,7 @@ object ReplyParser {
             if (end > start) {
                 try {
                     val o = JSONObject(reply.substring(start, end + 1))
-                    if (o.has("moves") || o.has("actions") || o.has("thought")) return o
+                    if (o.has("moves") || o.has("actions") || o.has("thought") || o.has("guide")) return o
                 } catch (_: Exception) {
                     // Not JSON after all; look for the next opening brace.
                 }

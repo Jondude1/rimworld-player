@@ -14,6 +14,7 @@ import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.jondude1.rimplayer.R
+import com.jondude1.rimplayer.brain.Guide
 import com.jondude1.rimplayer.brain.HermesBrain
 import com.jondude1.rimplayer.data.Prefs
 import com.jondude1.rimplayer.game.GameStatus
@@ -44,7 +45,10 @@ class PilotService : Service() {
     private var panel: Panel? = null
 
     private val game = RimApi(UrlHttp) { Prefs.gameUrl }
-    private val pilot = Pilot(game, HermesBrain(UrlHttp) { Prefs.hermes() })
+    private val pilot by lazy {
+        val guide = Guide.load(applicationContext)
+        Pilot(game, HermesBrain(UrlHttp, guide) { Prefs.hermes() }, guide)
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 

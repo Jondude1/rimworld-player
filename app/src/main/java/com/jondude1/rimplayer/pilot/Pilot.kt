@@ -1,6 +1,7 @@
 package com.jondude1.rimplayer.pilot
 
 import com.jondude1.rimplayer.brain.Brain
+import com.jondude1.rimplayer.brain.Guide
 import com.jondude1.rimplayer.brain.ReplyParser
 import com.jondude1.rimplayer.game.Move
 import com.jondude1.rimplayer.game.MoveParser
@@ -17,7 +18,12 @@ data class LogEntry(val at: Long, val thought: String, val lines: List<LogLine>,
  * A turn of play: look at the colony, ask Hermes, check its moves against the allowed list,
  * carry them out, and remember the results so Hermes sees them next turn.
  */
-class Pilot(private val game: RimApi, private val brain: Brain, private val clock: () -> Long = System::currentTimeMillis) {
+class Pilot(
+    private val game: RimApi,
+    private val brain: Brain,
+    private val guide: Guide? = null,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
 
     private val recent = ArrayDeque<String>()
 
@@ -26,14 +32,27 @@ class Pilot(private val game: RimApi, private val brain: Brain, private val cloc
     @Throws(IOException::class)
     fun turn(mapId: Int, options: Options): LogEntry {
         val snapshot = game.snapshot(mapId)
-        val reply = brain.decide(snapshot.text, recent.toList(), options.goals)
-        val json = ReplyParser.extract(reply)
+        var reply = brain.decide(snapshot.text, recent.toList(), options.goals, null)
+        var json = ReplyParser.extract(reply)
+        val lines = mutableListOf<LogLine>()
+
+        // Hermes looks in the guide only when it asks to; it then answers again in the same turn.
+        val asked = json?.optJSONArray("guide")
+        if (guide != null && asked != null && asked.length() > 0) {
+            val found = guide.lookup((0 until asked.length()).map { asked.optString(it) })
+            val what = found.titles.joinToString().ifBlank { "nothing it could find" }
+            lines += LogLine("Read the guide: $what", json!!.optString("thought").trim(), found.titles.isNotEmpty(),
+                if (found.unknown.isEmpty()) "Looked up before deciding" else "No section called ${found.unknown.joinToString()}")
+            remember("You read the guide: $what")
+            reply = brain.decide(snapshot.text, recent.toList(), options.goals, found.text)
+            json = ReplyParser.extract(reply)
+        }
+
         if (json == null) {
             remember("Your last reply had no JSON plan. Reply with only the JSON object.")
-            return LogEntry(clock(), "", emptyList(), "Hermes answered without a plan: " + reply.take(160))
+            return LogEntry(clock(), "", lines, "Hermes answered without a plan: " + reply.take(160))
         }
         val plan = MoveParser.parse(json)
-        val lines = mutableListOf<LogLine>()
         for (move in plan.moves) {
             val text = MoveParser.describe(move, snapshot.pawnNames)
             if (move is Move.Watch && !options.allowCamera) {
