@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.RimPlayer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/rim_bg</item>
+        <item name="android:statusBarColor">@color/rim_bg</item>
+        <item name="android:navigationBarColor">@color/rim_bg</item>
+    </style>
+    <color name="rim_bg">#10151B</color>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">RimWorld Player</string>
+    <string name="shortcut_play_short">Play with Hermes</string>
+    <string name="shortcut_play_long">Play RimWorld with Hermes</string>
+</resources>
