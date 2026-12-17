@@ -165,6 +165,7 @@ class Panel(private val context: Context, private val scope: CoroutineScope) {
         return panel
     }
 
+    @SuppressLint("SetTextI18n")
     private fun render(s: Status, playing: Boolean, log: List<LogEntry>) {
         if (root == null) return
         title.text = "Hermes · " + when (s) {

@@ -5,5 +5,4 @@
         <item name="android:navigationBarColor">@color/rim_bg</item>
     </style>
     <color name="rim_bg">#10151B</color>
-    <color name="rim_accent">#E8B04B</color>
 </resources>
