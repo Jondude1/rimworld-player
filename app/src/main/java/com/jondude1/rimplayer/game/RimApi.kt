@@ -121,8 +121,8 @@ class RimApi(private val http: Http, private val baseUrl: () -> String) {
                 c.has("pawn_id") -> c.optInt("pawn_id")
                 else -> continue
             }
-            val name = c.optString("name").ifBlank { c.optString("label") }.ifBlank { continue }
-            map[id] = name
+            val name = c.optString("name").ifBlank { c.optString("label") }
+            if (name.isNotBlank()) map[id] = name
         }
         return map
     }
