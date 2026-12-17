@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="play"
+        android:shortcutLongLabel="@string/shortcut_play_long"
+        android:shortcutShortLabel="@string/shortcut_play_short">
+        <intent
+            android:action="com.jondude1.rimplayer.PLAY"
+            android:targetClass="com.jondude1.rimplayer.ui.MainActivity"
+            android:targetPackage="com.jondude1.rimplayer" />
+    </shortcut>
+</shortcuts>
